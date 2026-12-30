@@ -217,6 +217,7 @@ html, body {
   transition: color .15s, border-color .15s;
   margin-top: 4px;
 }
+.card__directions { font-size: 13px; line-height: 1.6; color: var(--ink); margin-top: 6px; }
 .card__address:hover { color: var(--ink); border-bottom-color: var(--ink); }
 .card__address::before { content: "📍"; flex-shrink: 0; text-decoration: none; }
 .card__map-icon { font-size: 11px; opacity: 0.7; margin-left: 2px; }
@@ -390,8 +391,7 @@ window.OA_CLASSROOMS = {
     { id: "minquan",        name: "民權教室",       city: "臺北市", district: "大同區", address: "大同區承德路二段46號3樓",            phone: "02-77098229" },
     { id: "songshan",       name: "松山教室",       city: "臺北市", district: "松山區", address: "松山區南京東路五段251巷24弄33號1樓", phone: "02-77098229" },
     { id: "beitou",         name: "北投教室",       city: "臺北市", district: "北投區", address: "北投區明德路213號1樓",               phone: "02-28239225" },
-    { id: "neihu_donghu",   name: "內湖東湖教室",   city: "臺北市", district: "內湖區", address: "內湖區東湖路7巷29號",                phone: "02-77098229" },
-    { id: "neihu_gangqian", name: "內湖港墘教室",   city: "臺北市", district: "內湖區", address: "內湖區內湖路二段54-4號",             phone: "02-77098229" },
+    { id: "neihu_donghu",   name: "內湖東湖教室",   city: "臺北市", district: "內湖區", address: "台北市內湖區東湖路113巷48之2號", mapAddress: "台北市內湖區東湖路113巷48-2號", directions: "知識樹學苑，近哈拉影城。從東湖國小停車場步行約 3 分鐘，從捷運東湖站 3 號出口步行約 10 分鐘。",                phone: "02-77098229" },
     { id: "tianmu",         name: "天母教室",       city: "臺北市", district: "士林區", address: "士林區天母西路41巷1弄3號",           phone: "02-77098229" },
 
     { id: "jiangcui",       name: "江翠教室",       city: "新北市", district: "板橋區", address: "板橋區莊敬路60號2樓",                phone: "02-77098229" },
@@ -526,9 +526,6 @@ window.OA_SCHEDULE = {
     { classroom_id: "neihu_donghu", course_id: "elite", course_level: "", day: "Sat", time_slot: 3 },
     { classroom_id: "neihu_donghu", course_id: "elite", course_level: "", day: "Sun", time_slot: 1 },
     { classroom_id: "neihu_donghu", course_id: "elite", course_level: "", day: "Sun", time_slot: 2 },
-    { classroom_id: "neihu_gangqian", course_id: "elite", course_level: "", day: "Sat", time_slot: 1 },
-    { classroom_id: "neihu_gangqian", course_id: "minecraft", course_level: "", day: "Sat", time_slot: 2 },
-    { classroom_id: "neihu_gangqian", course_id: "elite", course_level: "", day: "Sat", time_slot: 2 },
     { classroom_id: "guting", course_id: "elite", course_level: "", day: "Fri", time_slot: 4 },
     { classroom_id: "banqiao", course_id: "elite", course_level: "中階,高階", day: "Sat", time_slot: 1 },
     { classroom_id: "banqiao", course_id: "creative_blocks", course_level: "", day: "Sat", time_slot: 2 },
@@ -894,7 +891,7 @@ window.OA_SCHEDULE = {
 
   function readUrlParams() {
     const p = new URLSearchParams(window.location.search);
-    if (p.has("classroom")) filter.classroom = p.get("classroom");
+    if (classrooms.some(r => r.id === p.get("classroom"))) filter.classroom = p.get("classroom");
     if (p.has("course"))    filter.course = p.get("course");
   }
   function syncUrl() {
@@ -1033,7 +1030,7 @@ window.OA_SCHEDULE = {
       const tagOrder = courses.map(c => c.id);
       const sortedTags = g.course_tags.slice().sort((a, b) => tagOrder.indexOf(a) - tagOrder.indexOf(b));
       const courseTags = sortedTags.map(t => `<span class="tag tag--course">${courseById(t).name}</span>`).join("");
-      const addressHtml = r.address ? `<a class="card__address" href="${mapsUrl(r.address)}" target="_blank" rel="noopener">${r.address}<span class="card__map-icon">🗺</span></a>` : "";
+      const addressHtml = r.address ? `<a class="card__address" href="${mapsUrl(r.mapAddress || r.address)}" target="_blank" rel="noopener">${r.address}<span class="card__map-icon">🗺</span></a>` : "";
       return `
         <div class="card ${mod}">
           <div class="card__main">
@@ -1041,6 +1038,7 @@ window.OA_SCHEDULE = {
             <div class="card__time">${day} ${g.time_key}</div>
             <div class="card__top">${courseTags}</div>
             ${addressHtml}
+          ${r.directions ? `<div class="card__directions">${r.directions}</div>` : ""}
           </div>
           <a class="card__cta" href="tel:${TEL}">
             <span class="card__cta-main">📞 立即致電預約體驗</span>
